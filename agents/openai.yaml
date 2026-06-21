@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill 中文路由"
+  short_description: "中文目录、检索和自动刷新本地 Codex Skills"
+  default_prompt: "使用 $skill-localizer 刷新中文 Skill 索引，用中文检索本地 Codex Skills，并在不修改原始 Skill 文件的前提下路由到最匹配的 Skill。"
