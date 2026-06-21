@@ -26,11 +26,13 @@ except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
 
 
 SCHEMA_VERSION = 2
+DISPLAY_OVERLAY_SCHEMA_VERSION = 1
 DEFAULT_LOCALE = "zh-CN"
 MAX_DEFAULT_SKILL_BYTES = 512 * 1024
 LOCK_TTL_SECONDS = 120
 SESSION_REFRESH_DEBOUNCE_SECONDS = 300
 PROMPT_REFRESH_DEBOUNCE_SECONDS = 30
+PLACEHOLDER_DESCRIPTION_MARKER = "根据原始描述和 Skill 名称"
 
 
 CATEGORY_LABELS = {
@@ -120,55 +122,166 @@ ZH_EXPANSIONS = {
 
 SPECIAL_SKILL_TEXT = {
     "openai-platform-api-key": {
+        "display_title_zh": "OpenAI 密钥配置",
+        "category": "openai",
         "description_zh": "创建、选择并安全写入 OpenAI API Key，适合配置 OPENAI_API_KEY、sk-proj 密钥和本地环境文件。",
         "intent_zh": "当用户需要创建、保存、确认或配置 OpenAI API Key 时使用。",
         "keywords_zh": ["OpenAI", "API Key", "密钥", "凭证", "环境变量", "OPENAI_API_KEY"],
     },
     "github": {
+        "display_title_zh": "代码托管协作",
+        "category": "github",
         "description_zh": "处理 GitHub 仓库、Issue、Pull Request、评论和代码协作任务。",
         "intent_zh": "当用户需要查看或操作 GitHub PR、Issue、评论、仓库状态时使用。",
         "keywords_zh": ["GitHub", "PR", "Pull Request", "Issue", "代码仓库"],
     },
     "gh-fix-ci": {
+        "display_title_zh": "代码仓库 CI 修复",
+        "category": "github",
         "description_zh": "调查并修复 GitHub PR 或分支上的 CI 失败。",
         "intent_zh": "当用户需要修复 GitHub CI、检查失败流水线或重新验证 PR 时使用。",
         "keywords_zh": ["GitHub", "CI", "PR", "失败", "流水线"],
     },
     "gh-address-comments": {
+        "display_title_zh": "评审评论处理",
+        "category": "github",
         "description_zh": "处理 GitHub PR 评论和 review comment，并推动代码修改闭环。",
         "intent_zh": "当用户需要回复或落实 GitHub PR 评论时使用。",
         "keywords_zh": ["GitHub", "PR", "评论", "Review"],
     },
     "frontend-app-builder": {
+        "display_title_zh": "前端应用构建",
+        "category": "frontend",
         "description_zh": "构建可运行的前端应用，覆盖页面、组件、交互、样式和验证。",
         "intent_zh": "当用户要做前端应用、网页工具、React/Next.js 页面或 UI 工作流时使用。",
         "keywords_zh": ["前端", "应用", "React", "Next.js", "网页", "UI"],
     },
     "control-in-app-browser": {
+        "display_title_zh": "内置浏览器控制",
+        "category": "browser",
         "description_zh": "控制 Codex 内置浏览器完成网页访问、调试、截图和交互验证。",
         "intent_zh": "当用户需要使用内置浏览器打开页面、测试网页或检查交互时使用。",
         "keywords_zh": ["浏览器", "控制", "截图", "网页测试", "Playwright"],
     },
     "control-chrome": {
+        "display_title_zh": "Chrome 浏览器控制",
+        "category": "browser",
         "description_zh": "控制用户 Chrome 浏览器完成网页操作、调试和资料访问。",
         "intent_zh": "当用户明确需要使用 Chrome 或当前 Chrome 资料进行网页操作时使用。",
         "keywords_zh": ["Chrome", "浏览器", "控制", "网页"],
     },
     "imagegen": {
+        "display_title_zh": "图片生成与编辑",
+        "category": "media",
         "description_zh": "生成或编辑位图图片，用于照片、插画、纹理、图标素材和视觉 mockup。",
         "intent_zh": "当用户需要创建或修改图片资产，而不是改代码或 SVG 时使用。",
         "keywords_zh": ["图片", "生成", "编辑", "视觉资产", "位图"],
     },
     "openai-docs": {
+        "display_title_zh": "OpenAI 官方文档",
+        "category": "openai",
         "description_zh": "查询 OpenAI 与 Codex 官方文档，回答 API、模型、Codex 配置和产品能力问题。",
         "intent_zh": "当用户询问 OpenAI 产品、Codex 行为、API 文档或最新模型信息时使用。",
         "keywords_zh": ["OpenAI", "Codex", "官方文档", "API", "模型"],
     },
     "skill-localizer": {
-        "description_zh": "用中文搜索、解释、选择本地 Codex Skill，并生成中文 Skill 目录。",
-        "intent_zh": "当用户用中文查找、比较、审计或解释本地 Skill 时使用。",
-        "keywords_zh": ["Skill", "中文", "搜索", "目录", "本地化"],
+        "display_title_zh": "Skill 中文目录",
+        "category": "agent-workflow",
+        "description_zh": "生成中文 Skill 目录、展示 overlay 和中文路由索引，帮助用户看懂并选择本地 Skill。",
+        "intent_zh": "当用户用中文查找、比较、审计、展示或路由本地 Skill 时使用。",
+        "keywords_zh": ["Skill", "中文", "搜索", "目录", "本地化", "展示"],
     },
+    "pdf": {
+        "display_title_zh": "PDF 文档处理",
+        "category": "documents",
+        "description_zh": "处理 PDF 的读取、解析、转换和内容提取任务。",
+        "intent_zh": "当用户需要读取、分析、转换或生成 PDF 相关内容时使用。",
+        "keywords_zh": ["PDF", "文档", "解析", "转换", "提取"],
+    },
+    "Presentations": {
+        "display_title_zh": "演示文稿处理",
+        "category": "documents",
+        "description_zh": "处理演示文稿、幻灯片和汇报材料相关任务。",
+        "intent_zh": "当用户需要创建、读取或修改演示文稿时使用。",
+        "keywords_zh": ["演示文稿", "幻灯片", "Slides", "PPT"],
+    },
+    "lark-im": {
+        "display_title_zh": "飞书消息与群聊",
+        "category": "collaboration",
+        "description_zh": "收发飞书消息、搜索聊天记录、管理群聊成员，并处理聊天中的图片和文件。",
+        "intent_zh": "当用户需要发消息、查看聊天记录、下载聊天文件或管理飞书群聊时使用。",
+        "keywords_zh": ["飞书", "Lark", "消息", "群聊", "聊天记录"],
+    },
+}
+
+
+TITLE_TERM_ZH = {
+    "api": "接口",
+    "app": "应用",
+    "apps": "应用",
+    "browser": "浏览器",
+    "build": "构建",
+    "builder": "构建",
+    "chat": "聊天",
+    "chrome": "浏览器",
+    "ci": "CI",
+    "code": "代码",
+    "comments": "评论",
+    "config": "配置",
+    "control": "控制",
+    "data": "数据",
+    "debug": "调试",
+    "design": "设计",
+    "doc": "文档",
+    "docs": "文档",
+    "document": "文档",
+    "email": "邮件",
+    "env": "环境",
+    "figma": "设计稿",
+    "file": "文件",
+    "fix": "修复",
+    "frontend": "前端",
+    "github": "代码托管",
+    "image": "图片",
+    "key": "密钥",
+    "lark": "飞书",
+    "localizer": "中文化",
+    "mail": "邮件",
+    "message": "消息",
+    "mock": "模拟",
+    "openai": "OpenAI",
+    "pdf": "PDF",
+    "pr": "PR",
+    "presentation": "演示文稿",
+    "presentations": "演示文稿",
+    "review": "评审",
+    "route": "路由",
+    "router": "路由",
+    "search": "搜索",
+    "skill": "技能",
+    "skills": "技能",
+    "slides": "幻灯片",
+    "test": "测试",
+    "testing": "测试",
+    "ui": "界面",
+    "ux": "体验",
+    "web": "网页",
+    "workflow": "工作流",
+}
+
+TITLE_STOPWORDS = {
+    "a",
+    "an",
+    "and",
+    "best",
+    "for",
+    "in",
+    "of",
+    "the",
+    "to",
+    "use",
+    "using",
+    "with",
 }
 
 
@@ -203,6 +316,10 @@ def legacy_index_path(locale: str = DEFAULT_LOCALE) -> Path:
 
 def default_catalog_path(locale: str = DEFAULT_LOCALE) -> Path:
     return cache_home() / locale / "catalog.md"
+
+
+def default_display_overlay_path(locale: str = DEFAULT_LOCALE) -> Path:
+    return cache_home() / locale / "display-overlay.v1.json"
 
 
 def manifest_path() -> Path:
@@ -739,9 +856,93 @@ def text_for_category(category: str) -> str:
     return CATEGORY_LABELS.get(category, CATEGORY_LABELS["general"])
 
 
+def has_cjk(text: str) -> bool:
+    return bool(re.search(r"[\u4e00-\u9fff]", text or ""))
+
+
+def compact_text(text: str) -> str:
+    text = re.sub(r"`([^`]+)`", r"\1", text or "")
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def first_sentence(text: str, limit: int = 140) -> str:
+    text = compact_text(text)
+    if not text:
+        return ""
+    for mark in ("。", "！", "？", ";", "；", ". "):
+        pos = text.find(mark)
+        if 0 < pos + len(mark) <= limit:
+            return text[: pos + len(mark)].strip()
+    if len(text) <= limit:
+        return text
+    return text[: max(1, limit - 1)].rstrip(" ，,;；") + "。"
+
+
+def special_for(record: dict[str, Any]) -> dict[str, Any]:
+    qname = record.get("qualified_name", "")
+    name = record.get("name", "")
+    return SPECIAL_SKILL_TEXT.get(qname) or SPECIAL_SKILL_TEXT.get(name) or {}
+
+
+def split_name_terms(name: str, qname: str = "") -> list[str]:
+    raw = name or qname.rsplit(":", 1)[-1]
+    raw = re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", raw)
+    terms = [t.lower() for t in re.split(r"[-_./:+\s]+", raw) if t]
+    return [t for t in terms if t not in TITLE_STOPWORDS]
+
+
+def join_title_terms(terms: list[str]) -> str:
+    title = ""
+    for term in terms:
+        if not title:
+            title = term
+        elif has_cjk(title[-1]) and has_cjk(term[0]):
+            title += term
+        else:
+            title += f" {term}"
+    return title
+
+
+def generated_title_zh(skill: dict[str, Any], category: str, keywords: list[str]) -> str:
+    metadata = skill.get("agent_metadata", {})
+    metadata_title = compact_text(metadata.get("display_name", ""))
+    if has_cjk(metadata_title) and len(metadata_title) <= 28:
+        return metadata_title
+
+    mapped_terms: list[str] = []
+    for term in split_name_terms(skill.get("name", ""), skill.get("qualified_name", "")):
+        mapped = TITLE_TERM_ZH.get(term)
+        if mapped and mapped not in mapped_terms:
+            mapped_terms.append(mapped)
+        if len(mapped_terms) >= 4:
+            break
+    if mapped_terms:
+        title = join_title_terms(mapped_terms)
+        if has_cjk(title):
+            return title
+
+    for keyword in keywords:
+        if has_cjk(keyword) and len(keyword) <= 12:
+            return f"{keyword}工具"
+    return f"{text_for_category(category)}工具"
+
+
+def generated_summary_zh(category: str, keywords: list[str]) -> str:
+    label = text_for_category(category)
+    useful = [k for k in keywords if k != label and (has_cjk(k) or k in {"API Key", "OpenAI", "GitHub", "PDF", "PR", "CI"})]
+    context = "、".join(dict.fromkeys(useful[:4]))
+    if context:
+        return f"处理{label}相关任务，适合{context}等场景。"
+    return f"处理{label}相关任务，帮助在本地 Skill 中选择对应能力。"
+
+
 def infer_category(skill: dict[str, Any]) -> str:
     name = skill.get("name", "")
     qname = skill.get("qualified_name", "")
+    special = special_for(skill)
+    if special.get("category"):
+        return special["category"]
     text = " ".join(
         [
             qname,
@@ -756,9 +957,17 @@ def infer_category(skill: dict[str, Any]) -> str:
         ]
     ).lower()
     token_set = set(tokenize(text))
-    if name in SPECIAL_SKILL_TEXT:
-        if "github" in SPECIAL_SKILL_TEXT[name].get("keywords_zh", []):
-            return "github"
+    name_lower = name.lower()
+    qname_lower = qname.lower()
+    plugin_lower = skill.get("plugin_id", "").lower()
+    if name_lower.startswith(("lark-", "feishu-", "feishu-cli-")) or qname_lower.startswith(("lark-", "feishu-")):
+        return "collaboration"
+    if plugin_lower in {"lark", "feishu"}:
+        return "collaboration"
+    if name_lower in {"pdf", "documents", "spreadsheets", "presentations"} or "pdf" in token_set:
+        return "documents"
+    if plugin_lower == "github" or name_lower == "github" or name_lower.startswith("gh-"):
+        return "github"
     if "api" in token_set and "key" in token_set and "openai" in token_set:
         return "openai"
     scores = {category: sum(1 for term in terms if term in token_set) for category, terms in CATEGORY_RULES}
@@ -768,9 +977,10 @@ def infer_category(skill: dict[str, Any]) -> str:
 
 def chinese_fields(skill: dict[str, Any], category: str) -> dict[str, Any]:
     name = skill.get("name", "")
+    qname = skill.get("qualified_name", "")
     description = skill.get("frontmatter", {}).get("description", "")
-    existing_zh = bool(re.search(r"[\u4e00-\u9fff]", description))
-    special = SPECIAL_SKILL_TEXT.get(name, {})
+    existing_zh = has_cjk(description)
+    special = special_for(skill)
     aliases: list[str] = []
     keywords: list[str] = []
     category_label = text_for_category(category)
@@ -802,18 +1012,41 @@ def chinese_fields(skill: dict[str, Any], category: str) -> dict[str, Any]:
     if "three" in token_set or "threejs" in token_set or "webgl" in token_set or "3d" in token_set:
         keywords.extend(["三维", "3D", "WebGL", "Three.js"])
 
-    description_zh = special.get("description_zh")
-    if not description_zh:
-        if existing_zh:
-            description_zh = description[:220]
-        else:
-            scope = category_label or "通用工作流"
-            description_zh = f"用于{scope}相关任务；根据原始描述和 Skill 名称 `{name}` 生成的中文说明。"
-    intent_zh = special.get("intent_zh") or f"当用户需要{category_label or '本地 Skill 能力'}时，优先考虑 `{skill.get('qualified_name') or name}`。"
-    aliases = sorted(dict.fromkeys(a for a in aliases if a))
     keywords = sorted(dict.fromkeys(k for k in keywords if k))
+
+    if special.get("display_title_zh"):
+        display_title_zh = special["display_title_zh"]
+        display_quality_level = "override"
+    else:
+        display_title_zh = generated_title_zh(skill, category, keywords)
+        display_quality_level = "source_zh" if existing_zh else "generated"
+
+    if special.get("description_zh"):
+        description_zh = special["description_zh"]
+        display_summary_zh = special["description_zh"]
+        display_quality_level = "override"
+    elif existing_zh:
+        description_zh = first_sentence(description, limit=180)
+        display_summary_zh = first_sentence(description, limit=110)
+        if not has_cjk(display_summary_zh):
+            display_summary_zh = generated_summary_zh(category, keywords)
+        if not has_cjk(description_zh):
+            description_zh = display_summary_zh
+    else:
+        description_zh = generated_summary_zh(category, keywords)
+        display_summary_zh = description_zh
+
+    intent_zh = special.get("intent_zh") or f"当用户需要{category_label or '本地 Skill 能力'}时，优先考虑 `{qname or name}`。"
+    aliases.append(display_title_zh)
+    aliases = sorted(dict.fromkeys(a for a in aliases if a))
+    warnings = []
+    if PLACEHOLDER_DESCRIPTION_MARKER in display_summary_zh:
+        warnings.append("PLACEHOLDER_SUMMARY")
     return {
-        "display_name_zh": aliases[0] if aliases else name,
+        "display_name_zh": display_title_zh,
+        "display_title_zh": display_title_zh,
+        "display_summary_zh": display_summary_zh,
+        "display_quality": {"level": display_quality_level, "warnings": warnings},
         "description_zh": description_zh,
         "intent_zh": intent_zh,
         "keywords_zh": keywords or [category_label or "通用"],
@@ -836,6 +1069,8 @@ def build_document(skill: dict[str, Any]) -> dict[str, Any]:
         "qualified_name": qname,
         "name": name,
         "display_name_zh": zh["display_name_zh"],
+        "display_title_zh": zh["display_title_zh"],
+        "display_summary_zh": zh["display_summary_zh"],
         "description_zh": zh["description_zh"],
         "intent_zh": zh["intent_zh"],
         "keywords_zh": " ".join(zh["keywords_zh"]),
@@ -852,6 +1087,8 @@ def build_document(skill: dict[str, Any]) -> dict[str, Any]:
         "qualified_name": 10,
         "name": 8,
         "display_name_zh": 7,
+        "display_title_zh": 8,
+        "display_summary_zh": 7,
         "description_zh": 7,
         "intent_zh": 6,
         "keywords_zh": 8,
@@ -882,6 +1119,9 @@ def build_document(skill: dict[str, Any]) -> dict[str, Any]:
         "plugin_id": skill.get("plugin_id", ""),
         "marketplace": skill.get("marketplace", ""),
         "description": skill.get("frontmatter", {}).get("description", ""),
+        "display_title_zh": zh["display_title_zh"],
+        "display_summary_zh": zh["display_summary_zh"],
+        "display_quality": zh["display_quality"],
         "description_zh": zh["description_zh"],
         "intent_zh": zh["intent_zh"],
         "keywords_zh": zh["keywords_zh"],
@@ -994,6 +1234,8 @@ def score_document(query: str, query_terms: list[str], doc: dict[str, Any], idf:
             " ".join(
                 [
                     doc.get("display_name_zh", ""),
+                    doc.get("display_title_zh", ""),
+                    doc.get("display_summary_zh", ""),
                     doc.get("description_zh", ""),
                     doc.get("intent_zh", ""),
                     " ".join(doc.get("keywords_zh", [])),
@@ -1018,7 +1260,15 @@ def score_document(query: str, query_terms: list[str], doc: dict[str, Any], idf:
     query_lower = query.lower()
     haystacks = {
         "名称": " ".join([doc.get("name", ""), doc.get("qualified_name", "")]).lower(),
-        "中文说明": " ".join([doc.get("description_zh", ""), doc.get("intent_zh", ""), " ".join(doc.get("keywords_zh", []))]).lower(),
+        "中文说明": " ".join(
+            [
+                doc.get("display_title_zh", ""),
+                doc.get("display_summary_zh", ""),
+                doc.get("description_zh", ""),
+                doc.get("intent_zh", ""),
+                " ".join(doc.get("keywords_zh", [])),
+            ]
+        ).lower(),
         "原描述": doc.get("description", "").lower(),
     }
     for label, haystack in haystacks.items():
@@ -1037,11 +1287,19 @@ def score_document(query: str, query_terms: list[str], doc: dict[str, Any], idf:
     return score, sorted(dict.fromkeys(matched)), sorted(dict.fromkeys(reasons))[:8]
 
 
-def search_index(index: dict[str, Any], query: str, top_k: int = 5, include_inactive: bool = False) -> list[dict[str, Any]]:
+def search_index(
+    index: dict[str, Any],
+    query: str,
+    top_k: int = 5,
+    include_inactive: bool = False,
+    include_duplicates: bool = False,
+) -> list[dict[str, Any]]:
     terms = expand_query(query)
     results: list[dict[str, Any]] = []
     for doc in index.get("documents", []):
         if not include_inactive and not doc.get("active", True):
+            continue
+        if not include_duplicates and not doc.get("canonical", True):
             continue
         score, matched, reasons = score_document(query, terms, doc, index.get("idf", {}))
         if score > 0:
@@ -1064,11 +1322,11 @@ def render_search_markdown(query: str, results: list[dict[str, Any]], show: str 
         lines.extend(
             [
                 f"## {i}. {doc.get('qualified_name') or doc['name']}",
-                f"- 中文名：{doc.get('display_name_zh') or doc['name']}",
+                f"- 中文名：{doc.get('display_title_zh') or doc.get('display_name_zh') or doc['name']}",
                 f"- 匹配分：{doc.get('score')}",
                 f"- 状态：{status}",
                 f"- 类别：{doc.get('category_label_zh', doc.get('category', 'general'))}",
-                f"- 中文说明：{doc.get('description_zh', '')}",
+                f"- 中文说明：{doc.get('display_summary_zh') or doc.get('description_zh', '')}",
                 f"- 使用意图：{doc.get('intent_zh', '')}",
                 f"- 命中原因：{'；'.join(doc.get('match_reasons', [])) or '相关字段命中'}",
                 f"- 路径：`{doc['path']}`",
@@ -1109,6 +1367,132 @@ def render_catalog_markdown(index: dict[str, Any], include_inactive: bool = Fals
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _display_title_for_doc(doc: dict[str, Any]) -> str:
+    title = compact_text(doc.get("display_title_zh") or doc.get("display_name_zh") or "")
+    if title and has_cjk(title):
+        return title
+    fake_skill = {
+        "name": doc.get("name", ""),
+        "qualified_name": doc.get("qualified_name", ""),
+        "frontmatter": {"description": doc.get("description", "")},
+        "agent_metadata": {},
+    }
+    return generated_title_zh(fake_skill, doc.get("category", "general"), doc.get("keywords_zh", []))
+
+
+def _display_summary_for_doc(doc: dict[str, Any]) -> str:
+    summary = compact_text(doc.get("display_summary_zh") or doc.get("description_zh") or "")
+    if summary and has_cjk(summary) and PLACEHOLDER_DESCRIPTION_MARKER not in summary:
+        return summary
+    if has_cjk(doc.get("description", "")):
+        source_summary = first_sentence(doc.get("description", ""), limit=110)
+        if has_cjk(source_summary):
+            return source_summary
+    return generated_summary_zh(doc.get("category", "general"), doc.get("keywords_zh", []))
+
+
+def _display_quality_for_doc(doc: dict[str, Any], title: str, summary: str) -> dict[str, Any]:
+    quality = doc.get("display_quality")
+    if isinstance(quality, dict):
+        result = dict(quality)
+    else:
+        result = {"level": quality or "generated", "warnings": []}
+    warnings = list(result.get("warnings") or [])
+    if not has_cjk(title):
+        warnings.append("TITLE_WITHOUT_CJK")
+    if not has_cjk(summary):
+        warnings.append("SUMMARY_WITHOUT_CJK")
+    if PLACEHOLDER_DESCRIPTION_MARKER in summary:
+        warnings.append("PLACEHOLDER_SUMMARY")
+    result["warnings"] = sorted(dict.fromkeys(warnings))
+    return result
+
+
+def build_display_overlay(
+    index: dict[str, Any],
+    include_inactive: bool = False,
+    include_duplicates: bool = False,
+) -> dict[str, Any]:
+    entries: list[dict[str, Any]] = []
+    for doc in index.get("documents", []):
+        if not include_inactive and not doc.get("active", True):
+            continue
+        if not include_duplicates and not doc.get("canonical", True):
+            continue
+        title = _display_title_for_doc(doc)
+        summary = _display_summary_for_doc(doc)
+        quality = _display_quality_for_doc(doc, title, summary)
+        search_terms = [
+            title,
+            summary,
+            doc.get("category_label_zh") or text_for_category(doc.get("category", "general")),
+            doc.get("intent_zh", ""),
+            doc.get("name", ""),
+            doc.get("qualified_name", ""),
+            doc.get("description", ""),
+        ]
+        search_terms.extend(doc.get("keywords_zh", []))
+        search_terms.extend(doc.get("aliases_zh", []))
+        entries.append(
+            {
+                "doc_id": doc.get("doc_id", ""),
+                "qualified_name": doc.get("qualified_name") or doc.get("name", ""),
+                "path": doc.get("path", ""),
+                "active": bool(doc.get("active", True)),
+                "canonical": bool(doc.get("canonical", True)),
+                "display_title_zh": title,
+                "display_summary_zh": summary,
+                "display_category_zh": doc.get("category_label_zh") or text_for_category(doc.get("category", "general")),
+                "search_terms_zh": [term for term in dict.fromkeys(compact_text(t) for t in search_terms) if term],
+                "route_intent_zh": doc.get("intent_zh", ""),
+                "display_quality": quality,
+                "original": {
+                    "name": doc.get("name", ""),
+                    "qualified_name": doc.get("qualified_name") or doc.get("name", ""),
+                    "path": doc.get("path", ""),
+                    "description": doc.get("description", ""),
+                    "source": doc.get("source", ""),
+                    "source_type": doc.get("source_type", ""),
+                    "plugin_id": doc.get("plugin_id", ""),
+                    "marketplace": doc.get("marketplace", ""),
+                },
+            }
+        )
+    entries.sort(key=lambda item: (item["display_category_zh"], item["display_title_zh"], item["qualified_name"]))
+    return {
+        "schema_version": DISPLAY_OVERLAY_SCHEMA_VERSION,
+        "locale": index.get("locale", DEFAULT_LOCALE),
+        "built_at": now_iso(),
+        "generator": "skill-localizer",
+        "source_index": {
+            "schema_version": index.get("schema_version"),
+            "built_at": index.get("built_at"),
+            "documents": len(index.get("documents", [])),
+        },
+        "entries": entries,
+    }
+
+
+def render_display_overlay_markdown(overlay: dict[str, Any]) -> str:
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for entry in overlay.get("entries", []):
+        grouped[entry.get("display_category_zh", CATEGORY_LABELS["general"])].append(entry)
+    lines = [
+        "# Skill 中文展示 Overlay",
+        "",
+        f"生成时间：{overlay.get('built_at', '')}",
+        f"展示条目：{len(overlay.get('entries', []))}",
+        "",
+    ]
+    for category in sorted(grouped):
+        lines.append(f"## {category}")
+        for entry in sorted(grouped[category], key=lambda e: (e.get("display_title_zh", ""), e.get("qualified_name", ""))):
+            inactive = "" if entry.get("active", True) else "（未启用/缓存）"
+            lines.append(f"- **{entry.get('display_title_zh', '')}**{inactive}：{entry.get('display_summary_zh', '')}")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def build_and_write_index(
     include_inactive_plugins: bool = True,
     compact: bool = False,
@@ -1117,8 +1501,10 @@ def build_and_write_index(
     scan = build_scan(include_inactive_plugins=include_inactive_plugins)
     index = build_index(scan)
     catalog = render_catalog_markdown(index, include_inactive=True)
+    display_overlay = build_display_overlay(index)
     atomic_write_json(index, default_index_path(), compact=compact)
     atomic_write_text(catalog, default_catalog_path())
+    atomic_write_json(display_overlay, default_display_overlay_path(), compact=compact)
     if write_legacy:
         atomic_write_json(index, legacy_index_path(), compact=compact)
     return index
@@ -1140,9 +1526,15 @@ def refresh_if_needed(
             old_manifest = load_json(manifest_path())
         except Exception as exc:  # noqa: BLE001
             append_log(f"manifest read failed: {exc}")
-    index_exists = default_index_path().is_file() and default_catalog_path().is_file()
+    index_exists = default_index_path().is_file() and default_catalog_path().is_file() and default_display_overlay_path().is_file()
     if if_stale and index_exists and manifest_is_current(old_manifest, snapshot):
-        result = {"ok": True, "status": "fresh", "index": str(default_index_path()), "catalog": str(default_catalog_path())}
+        result = {
+            "ok": True,
+            "status": "fresh",
+            "index": str(default_index_path()),
+            "catalog": str(default_catalog_path()),
+            "display_overlay": str(default_display_overlay_path()),
+        }
         if not quiet:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         return result
@@ -1161,6 +1553,7 @@ def refresh_if_needed(
                     "source": source,
                     "index": str(default_index_path()),
                     "catalog": str(default_catalog_path()),
+                    "display_overlay": str(default_display_overlay_path()),
                     "documents": len(index.get("documents", [])),
                     "active_documents": sum(1 for doc in index.get("documents", []) if doc.get("active")),
                 }
@@ -1172,6 +1565,7 @@ def refresh_if_needed(
                 "status": "refreshed",
                 "index": str(default_index_path()),
                 "catalog": str(default_catalog_path()),
+                "display_overlay": str(default_display_overlay_path()),
                 "documents": manifest["documents"],
                 "active_documents": manifest["active_documents"],
             }
@@ -1194,9 +1588,11 @@ def index_status() -> dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "index_path": str(default_index_path()),
         "catalog_path": str(default_catalog_path()),
+        "display_overlay_path": str(default_display_overlay_path()),
         "manifest_path": str(manifest_path()),
         "index_exists": default_index_path().is_file(),
         "catalog_exists": default_catalog_path().is_file(),
+        "display_overlay_exists": default_display_overlay_path().is_file(),
         "manifest_exists": manifest_path().is_file(),
     }
     if default_index_path().is_file():
@@ -1226,10 +1622,34 @@ def doctor_index(index: dict[str, Any]) -> dict[str, Any]:
         for doc in index.get("documents", [])
         if not doc.get("description_zh") or not doc.get("intent_zh")
     ]
+    overlay = build_display_overlay(index)
+    active_canonical_docs = [
+        doc
+        for doc in index.get("documents", [])
+        if doc.get("active", True) and doc.get("canonical", True)
+    ]
+    missing_display = []
+    placeholder_display = []
+    for entry in overlay.get("entries", []):
+        qname = entry.get("qualified_name") or entry.get("original", {}).get("name", "")
+        title = entry.get("display_title_zh", "")
+        summary = entry.get("display_summary_zh", "")
+        if not title or not summary or not has_cjk(title) or not has_cjk(summary):
+            missing_display.append(qname)
+        if PLACEHOLDER_DESCRIPTION_MARKER in summary:
+            placeholder_display.append(qname)
+    qname_counts = Counter(entry.get("qualified_name") for entry in overlay.get("entries", []))
+    duplicate_display = sorted(qname for qname, count in qname_counts.items() if qname and count > 1)
+    overlay_coverage_ok = len(overlay.get("entries", [])) == len(active_canonical_docs)
     return {
-        "ok": not missing and not missing_zh,
+        "ok": not missing and not missing_zh and not missing_display and not placeholder_display and not duplicate_display and overlay_coverage_ok,
         "missing_required": missing,
         "missing_chinese_fields": missing_zh[:50],
+        "missing_display_fields": missing_display[:50],
+        "placeholder_display_fields": placeholder_display[:50],
+        "duplicate_display_entries": duplicate_display[:50],
+        "display_overlay_entries": len(overlay.get("entries", [])),
+        "display_overlay_expected_entries": len(active_canonical_docs),
         "documents": len(index.get("documents", [])),
         "active_documents": sum(1 for doc in index.get("documents", []) if doc.get("active")),
     }

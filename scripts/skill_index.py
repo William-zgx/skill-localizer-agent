@@ -12,8 +12,10 @@ sys.dont_write_bytecode = True
 from skill_localizer_lib import (
     SCHEMA_VERSION,
     atomic_write_text,
+    build_display_overlay,
     build_scan,
     default_catalog_path,
+    default_display_overlay_path,
     default_index_path,
     doctor_index,
     dump_json,
@@ -22,6 +24,7 @@ from skill_localizer_lib import (
     load_or_refresh_index,
     refresh_if_needed,
     render_catalog_markdown,
+    render_display_overlay_markdown,
     render_search_markdown,
     search_index,
 )
@@ -39,12 +42,41 @@ def cmd_refresh(args: argparse.Namespace) -> int:
 
 def cmd_search(args: argparse.Namespace) -> int:
     index = load_json(args.index) if args.index else load_or_refresh_index()
-    results = search_index(index, args.query, top_k=args.top_k, include_inactive=args.include_inactive)
+    results = search_index(
+        index,
+        args.query,
+        top_k=args.top_k,
+        include_inactive=args.include_inactive,
+        include_duplicates=args.include_duplicates,
+    )
     payload = {"ok": True, "query": args.query, "results": results, "index": args.index or str(default_index_path())}
     if args.format == "json":
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(render_search_markdown(args.query, results, show=args.show))
+    return 0
+
+
+def cmd_display(args: argparse.Namespace) -> int:
+    index = load_json(args.index) if args.index else load_or_refresh_index()
+    overlay = build_display_overlay(
+        index,
+        include_inactive=args.include_inactive,
+        include_duplicates=args.include_duplicates,
+    )
+    if args.format == "json":
+        if args.output:
+            dump_json(overlay, args.output, compact=args.compact, safe=True)
+        else:
+            print(json.dumps(overlay, ensure_ascii=False, indent=None if args.compact else 2))
+    else:
+        text = render_display_overlay_markdown(overlay)
+        if args.output:
+            from pathlib import Path
+
+            atomic_write_text(text, Path(args.output), safe=True)
+        else:
+            print(text, end="")
     return 0
 
 
@@ -73,6 +105,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         print(f"- schema: {status['schema_version']}")
         print(f"- index: {status['index_path']} ({'存在' if status['index_exists'] else '缺失'})")
         print(f"- catalog: {status['catalog_path']} ({'存在' if status['catalog_exists'] else '缺失'})")
+        print(f"- display overlay: {status['display_overlay_path']} ({'存在' if status['display_overlay_exists'] else '缺失'})")
         print(f"- manifest: {status['manifest_path']} ({'存在' if status['manifest_exists'] else '缺失'})")
         if "documents" in status:
             print(f"- documents: {status['documents']} total / {status['active_documents']} active")
@@ -93,6 +126,13 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             print(f"- 缺少关键 Skill: {', '.join(result['missing_required'])}")
         if result["missing_chinese_fields"]:
             print(f"- 缺少中文字段: {', '.join(result['missing_chinese_fields'][:10])}")
+        print(f"- display overlay: {result['display_overlay_entries']} / expected {result['display_overlay_expected_entries']}")
+        if result["missing_display_fields"]:
+            print(f"- 缺少展示字段: {', '.join(result['missing_display_fields'][:10])}")
+        if result["placeholder_display_fields"]:
+            print(f"- 展示占位文案: {', '.join(result['placeholder_display_fields'][:10])}")
+        if result["duplicate_display_entries"]:
+            print(f"- 重复展示条目: {', '.join(result['duplicate_display_entries'][:10])}")
     return 0 if result.get("ok") else 2
 
 
@@ -143,7 +183,17 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("--show", choices=["brief", "normal", "evidence"], default="normal")
     search.add_argument("--index", help="Index JSON path. Defaults to v2 cache path.")
     search.add_argument("--include-inactive", action="store_true")
+    search.add_argument("--include-duplicates", action="store_true", help="Include non-canonical duplicate Skill instances.")
     search.set_defaults(func=cmd_search)
+
+    display = sub.add_parser("display", help="Show the Chinese display overlay for Skill picker UIs.")
+    display.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    display.add_argument("--index", help="Index JSON path. Defaults to v2 cache path.")
+    display.add_argument("--include-inactive", action="store_true")
+    display.add_argument("--include-duplicates", action="store_true", help="Include non-canonical duplicate Skill instances.")
+    display.add_argument("--output", help=f"Optional output path. Defaults to stdout; refresh writes {default_display_overlay_path()}.")
+    display.add_argument("--compact", action="store_true")
+    display.set_defaults(func=cmd_display)
 
     catalog = sub.add_parser("catalog", help="Show the Chinese Skill catalog.")
     catalog.add_argument("--format", choices=["markdown", "json"], default="markdown")

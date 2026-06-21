@@ -1,20 +1,21 @@
 # Skill Localizer
 
-Skill Localizer is a Chinese catalog, search, and routing helper for local Agent Skills.
+Skill Localizer is a Chinese display overlay, catalog, search, and routing helper for local Agent Skills.
 
-Skill Localizer 是一个面向 Agent Skill 的中文目录、中文检索和路由辅助工具。它读取本地已安装的 `SKILL.md`，生成派生中文索引，帮助 Agent 用中文找到合适的 Skill，同时不修改任何原始 Skill 文件。
+Skill Localizer 是一个面向 Agent Skill 的中文展示层、中文目录、中文检索和路由辅助工具。它读取本地已安装的 `SKILL.md`，生成派生中文索引和展示 overlay，帮助用户在 Skill 选择入口看懂中文说明，也帮助 Agent 用中文找到合适的 Skill，同时不修改任何原始 Skill 文件。
 
-It scans installed `SKILL.md` files, builds a derived Chinese index, and helps agents answer questions like "which skill should handle this task?" without changing the original skill folders.
+It scans installed `SKILL.md` files, builds a derived Chinese index plus a display overlay, and helps agents answer questions like "which skill should handle this task?" without changing the original skill folders.
 
 ## What It Does
 
-- Builds a Chinese Skill catalog from local skill metadata.
-- Searches skills with Chinese or English queries.
+- Builds a Chinese Skill picker display overlay from local skill metadata.
+- Builds a Chinese Skill catalog from the same local metadata.
+- Searches skills with Chinese or English queries, folding duplicate Skill instances by default.
 - Keeps exact skill names and paths unchanged.
 - Supports active and cached plugin skills.
 - Refreshes automatically through optional Codex hooks.
 - Works as a general Agent Skill for any agent that can read `SKILL.md` and run local scripts.
-- Keeps the original runtime UI unchanged; Chinese display is provided through the generated catalog and router output.
+- Provides a fail-open overlay contract for picker UIs; the selected entry still resolves to the original `SKILL.md`.
 
 ## Install
 
@@ -53,6 +54,13 @@ Show the Chinese catalog:
 python3 scripts/skill_index.py catalog --include-inactive
 ```
 
+Show the Chinese display overlay for Skill picker UIs:
+
+```bash
+python3 scripts/skill_index.py display --format json
+python3 scripts/skill_index.py display --format markdown
+```
+
 Check health:
 
 ```bash
@@ -68,6 +76,18 @@ python3 scripts/skill_index.py search "我要创建 OpenAI API key" --top-k 5
 
 The agent should read the highest-confidence matching `SKILL.md` before using that Skill.
 
+## Display Overlay
+
+`refresh` writes `zh-CN/display-overlay.v1.json` alongside the v2 index. A Skill picker can consume this file to show a pure Chinese primary UI while keeping original Skill identity hidden in metadata.
+
+Picker integration should:
+
+- match overlay entries by `path` first, then `qualified_name`
+- display `display_title_zh`, `display_summary_zh`, and `display_category_zh`
+- search across `search_terms_zh`
+- resolve selection back to `original.path` or `original.qualified_name`
+- fail open to the original English metadata when the overlay is missing, stale, or unreadable
+
 ## Outputs
 
 By default, persistent outputs are written under:
@@ -80,6 +100,7 @@ The main files are:
 
 - `zh-CN/skills.v2.json`
 - `zh-CN/catalog.md`
+- `zh-CN/display-overlay.v1.json`
 - `manifest.json`
 - `logs/refresh.log`
 
@@ -111,7 +132,7 @@ Skill Localizer treats installed skills as read-only input.
 
 It must not modify scanned `SKILL.md`, `agents/openai.yaml`, scripts, references, or assets in other skill folders. Persistent writes are restricted to the Skill Localizer cache directory unless a command explicitly writes to stdout.
 
-This project does not provide a native Codex overlay or global i18n layer. It provides a derived Chinese catalog and router that agents can consult before selecting a Skill.
+This project provides the derived overlay contract and cache. Runtime picker code must opt in to consuming `display-overlay.v1.json`; if it does not, the original picker UI remains unchanged.
 
 ## Compatibility
 
@@ -135,6 +156,9 @@ Run validation:
 python3 -m py_compile scripts/*.py
 python3 scripts/skill_index.py refresh --if-stale
 python3 scripts/skill_index.py doctor
+python3 scripts/skill_index.py display --format json
+python3 scripts/skill_index.py search "创建 API key" --top-k 3
+python3 scripts/skill_index.py search "github pr" --top-k 3
 ```
 
 If Codex's skill validator is available:
