@@ -40,6 +40,8 @@ Persistent writes outside the configured Skill Localizer cache directory are blo
 }
 ```
 
+The refresh manifest also records `generator_files`, a list of Skill Localizer package files that affect generated output. `refresh --if-stale` rebuilds when any scanned Skill file or generator file changes.
+
 ## Document Fields
 
 Each document is one Skill instance. Same-name Skills are not dropped.
@@ -47,29 +49,29 @@ Each document is one Skill instance. Same-name Skills are not dropped.
 ```json
 {
   "doc_id": "stable-path-hash",
-  "name": "github",
-  "qualified_name": "github:github",
-  "display_name_zh": "代码托管协作",
-  "display_title_zh": "代码托管协作",
-  "display_summary_zh": "处理 GitHub 仓库、Issue、Pull Request、评论和代码协作任务。",
+  "name": "example-helper",
+  "qualified_name": "example-pack:example-helper",
+  "display_name_zh": "示例辅助工具",
+  "display_title_zh": "示例辅助工具",
+  "display_summary_zh": "处理示例工作流相关任务，帮助在本地 Skill 中选择对应能力。",
   "display_quality": {
-    "level": "override",
+    "level": "generated",
     "warnings": []
   },
-  "category": "github",
-  "category_label_zh": "GitHub 协作",
+  "category": "general",
+  "category_label_zh": "通用工作流",
   "path": "/absolute/path/SKILL.md",
   "skill_dir": "/absolute/path",
   "source": "plugin",
   "source_type": "plugin",
   "active": true,
-  "plugin_id": "github",
-  "marketplace": "openai-curated-remote",
+  "plugin_id": "example-pack",
+  "marketplace": "example-marketplace",
   "description": "Original frontmatter description",
   "description_zh": "Chinese display description",
   "intent_zh": "Chinese routing intent",
-  "keywords_zh": ["GitHub", "PR"],
-  "aliases_zh": ["GitHub PR"],
+  "keywords_zh": ["示例", "辅助"],
+  "aliases_zh": ["示例辅助工具"],
   "headings": [],
   "resources": {
     "scripts": [],
@@ -112,28 +114,28 @@ Each entry is one picker-display candidate. Default overlay generation includes 
 ```json
 {
   "doc_id": "stable-path-hash",
-  "qualified_name": "github:github",
+  "qualified_name": "example-pack:example-helper",
   "path": "/absolute/path/SKILL.md",
   "active": true,
   "canonical": true,
-  "display_title_zh": "代码托管协作",
-  "display_summary_zh": "处理 GitHub 仓库、Issue、Pull Request、评论和代码协作任务。",
-  "display_category_zh": "GitHub 协作",
-  "search_terms_zh": ["代码托管协作", "GitHub", "PR"],
-  "route_intent_zh": "当用户需要查看或操作 GitHub PR、Issue、评论、仓库状态时使用。",
+  "display_title_zh": "示例辅助工具",
+  "display_summary_zh": "处理示例工作流相关任务，帮助在本地 Skill 中选择对应能力。",
+  "display_category_zh": "通用工作流",
+  "search_terms_zh": ["示例辅助工具", "示例", "辅助"],
+  "route_intent_zh": "当用户需要通用工作流时，优先考虑 `example-pack:example-helper`。",
   "display_quality": {
-    "level": "override",
+    "level": "generated",
     "warnings": []
   },
   "original": {
-    "name": "github",
-    "qualified_name": "github:github",
+    "name": "example-helper",
+    "qualified_name": "example-pack:example-helper",
     "path": "/absolute/path/SKILL.md",
     "description": "Original frontmatter description",
     "source": "plugin",
     "source_type": "plugin",
-    "plugin_id": "github",
-    "marketplace": "openai-curated-remote"
+    "plugin_id": "example-pack",
+    "marketplace": "example-marketplace"
   }
 }
 ```
@@ -151,6 +153,7 @@ Picker integration should:
 Root selection is generic:
 
 - `SKILL_LOCALIZER_ROOTS`, when set, adds Skill roots to default discovery. Use the OS path separator (`:` on POSIX).
+- `SKILL_LOCALIZER_DISABLE_DEFAULT_ROOTS=1` disables built-in discovery roots so `SKILL_LOCALIZER_ROOTS` can define an isolated runtime build.
 - `refresh --root PATH` / `refresh --skills-dir PATH` scans the explicit roots passed for that refresh.
 - `scan --root PATH` / `scan --skills-dir PATH` scans the explicit roots passed for that scan without writing source Skill folders.
 
@@ -165,7 +168,7 @@ Plugin roots from enabled plugins are active. Other plugin cache roots may be in
 
 ## Refresh Safety
 
-- `refresh --if-stale` compares `path + size + mtime_ns` from `SKILL.md` and `agents/openai.yaml`.
+- `refresh --if-stale` compares `path + size + mtime_ns` from `SKILL.md`, optional agent metadata, and Skill Localizer generator files.
 - Rebuilds use a lock directory to avoid concurrent writers.
 - JSON, catalog, and display overlay files are written through temporary files and atomic replacement.
 - Scanned Skill folders are read-only inputs.

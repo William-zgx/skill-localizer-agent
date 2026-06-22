@@ -1,6 +1,6 @@
 ---
 name: skill-localizer
-description: Use when a Chinese-speaking user or Agent runtime needs to display, find, choose, compare, audit, explain, localize, or route among installed Agent Skills; when picker metadata should be shown in Chinese; when Chinese prompts should match OpenAI, GitHub, browser, UI, testing, PDF, Lark/Feishu, internal platform, or plugin Skills; or when maintaining a derived Chinese Skill index without modifying source Skill folders.
+description: Use when a Chinese-speaking user or Agent runtime needs to display, find, choose, compare, audit, explain, localize, or route among installed Agent Skills; when picker metadata should be shown in Chinese; or when maintaining a derived Chinese Skill index without modifying source Skill folders.
 ---
 
 # Skill Localizer
@@ -23,6 +23,7 @@ Use this skill to show, search, route, and expose picker-facing Chinese display 
 
 - `SKILL_LOCALIZER_HOME`: cache directory for generated index, catalog, display overlay, manifest, and logs.
 - `SKILL_LOCALIZER_ROOTS`: optional list of additional Skill roots for default discovery, separated by the OS path separator (`:` on POSIX).
+- `SKILL_LOCALIZER_DISABLE_DEFAULT_ROOTS=1`: scan only roots from `SKILL_LOCALIZER_ROOTS` when no explicit `--root` is passed.
 - `SKILL_LOCALIZER_DISABLE=1`: disable refresh work and exit successfully.
 - `refresh --root PATH` / `refresh --skills-dir PATH` and `scan --root PATH` / `scan --skills-dir PATH` scan the explicit roots passed for that command.
 

@@ -40,6 +40,7 @@ Generic / 通用配置:
 
 - `SKILL_LOCALIZER_HOME`: generated cache directory for the index, catalog, display overlay, manifest, and logs.
 - `SKILL_LOCALIZER_ROOTS`: additional Skill roots for default discovery, separated by the OS path separator (`:` on POSIX).
+- `SKILL_LOCALIZER_DISABLE_DEFAULT_ROOTS=1`: scan only `SKILL_LOCALIZER_ROOTS` when no explicit `--root` is passed.
 - `SKILL_LOCALIZER_DISABLE=1`: disable refresh work and exit successfully.
 
 If `SKILL_LOCALIZER_HOME` is unset, the backward-compatible default is:
@@ -66,7 +67,7 @@ python3 scripts/skill_index.py refresh --if-stale
 Search in Chinese:
 
 ```bash
-python3 scripts/skill_index.py search "创建 API key" --top-k 5
+python3 scripts/skill_index.py search "查找本地辅助工具" --top-k 5
 ```
 
 Show the Chinese catalog:
@@ -92,7 +93,7 @@ Typical Chinese routing flow:
 
 ```bash
 python3 scripts/skill_index.py refresh --if-stale --quiet
-python3 scripts/skill_index.py search "我要创建 OpenAI API key" --top-k 5
+python3 scripts/skill_index.py search "我要处理本地工作流" --top-k 5
 ```
 
 The agent should read the highest-confidence matching `SKILL.md` before using that Skill.
@@ -155,7 +156,7 @@ python3 scripts/install_hook.py --uninstall
 
 Skill Localizer treats installed skills as read-only input.
 
-It must not modify scanned `SKILL.md`, `agents/openai.yaml`, scripts, references, or assets in other skill folders. Persistent writes are restricted to the configured Skill Localizer cache directory unless a command explicitly writes to stdout. Scanning, indexing, search, catalog generation, and display overlay generation must not use network calls.
+It must not modify scanned `SKILL.md`, optional agent metadata, scripts, references, or assets in other skill folders. Persistent writes are restricted to the configured Skill Localizer cache directory unless a command explicitly writes to stdout. Scanning, indexing, search, catalog generation, and display overlay generation must not use network calls.
 
 This project provides the derived overlay contract and cache. Runtime picker code must opt in to consuming `display-overlay.v1.json`; if it does not, the original picker UI remains unchanged.
 
@@ -183,15 +184,12 @@ python3 -m unittest tests/test_portability.py
 python3 scripts/skill_index.py refresh --if-stale
 python3 scripts/skill_index.py doctor
 python3 scripts/skill_index.py display --format json
-python3 scripts/skill_index.py search "创建 API key" --top-k 3
-python3 scripts/skill_index.py search "github pr" --top-k 3
+python3 scripts/skill_index.py search "查找本地辅助工具" --top-k 3
+python3 scripts/skill_index.py search "处理本地工作流" --top-k 3
 ```
 
-If Codex's skill validator is available:
+If your Agent runtime provides a Skill validator, run it against this repository as an additional check.
 
-```bash
-python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py .
-```
 
 ## License
 

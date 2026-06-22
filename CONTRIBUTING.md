@@ -25,17 +25,11 @@ python3 scripts/skill_index.py doctor
 Recommended search checks:
 
 ```bash
-python3 scripts/skill_index.py search "创建 API key" --top-k 3
-python3 scripts/skill_index.py search "github pr" --top-k 3
-python3 scripts/skill_index.py search "前端应用" --top-k 3
-python3 scripts/skill_index.py search "浏览器控制" --top-k 3
+python3 scripts/skill_index.py search "查找本地辅助工具" --top-k 3
+python3 scripts/skill_index.py search "处理本地工作流" --top-k 3
 ```
 
-If available, also run:
-
-```bash
-python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py .
-```
+If your Agent runtime provides a Skill validator, run it against this repository as an additional check.
 
 ## Pull Requests
 

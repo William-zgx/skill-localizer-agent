@@ -36,182 +36,78 @@ PLACEHOLDER_DESCRIPTION_MARKER = "根据原始描述和 Skill 名称"
 
 
 CATEGORY_LABELS = {
-    "ui-design": "界面与产品设计",
-    "frontend": "前端应用",
+    "application": "应用开发",
+    "design": "设计与体验",
     "testing": "测试与验证",
     "documents": "文档与文件处理",
-    "collaboration": "协作与飞书/Lark",
-    "internal-platform": "内部平台工具",
+    "communication": "协作沟通",
     "data": "数据与分析",
-    "devops": "发布与运维",
+    "operations": "发布与运维",
     "observability": "监控与日志",
-    "openai": "OpenAI 开发",
-    "github": "GitHub 协作",
-    "browser": "浏览器控制",
+    "automation": "自动化工具",
     "agent-workflow": "Agent 工作流",
     "media": "媒体与视觉资产",
     "general": "通用工作流",
 }
 
-KNOWN_ACTIVE_REMOTE_PLUGINS = {"github", "openai-developers", "product-design", "superpowers"}
-
-
 CATEGORY_RULES = [
-    ("openai", ["openai", "api-key", "api", "chatgpt", "agents-sdk", "responses"]),
-    ("github", ["github", "pull", "request", "pr", "issue", "ci"]),
-    ("browser", ["browser", "chrome", "playwright", "webgl", "three", "screenshot"]),
-    ("frontend", ["frontend", "web", "react", "nextjs", "shadcn", "tailwind", "app", "ui"]),
-    ("ui-design", ["ui", "ux", "design", "figma", "canva", "brand", "banner", "slides"]),
-    ("testing", ["test", "testing", "qa", "emulator", "aitest", "bytest", "verify"]),
-    ("documents", ["pdf", "doc", "docs", "document", "spreadsheet", "presentation", "bytedoc"]),
-    ("collaboration", ["lark", "feishu", "calendar", "meeting", "minutes", "wiki", "sheet", "base"]),
-    ("internal-platform", ["bytedance", "bytedcli", "bits", "bam", "tcc", "tce", "scm", "slardar"]),
-    ("data", ["hive", "clickhouse", "sql", "data", "aeolus", "dorado", "tqs", "database", "rds"]),
-    ("devops", ["deploy", "release", "pipeline", "ci", "goofy", "devbox"]),
-    ("observability", ["log", "apm", "grafana", "slardar", "monitor"]),
+    ("application", ["app", "application", "service", "api", "endpoint", "component", "ui", "web"]),
+    ("design", ["design", "ux", "brand", "visual", "style", "presentation", "slides"]),
+    ("testing", ["test", "testing", "qa", "verify", "validation", "ci"]),
+    ("documents", ["doc", "docs", "document", "spreadsheet", "presentation", "pdf"]),
+    ("communication", ["collaboration", "message", "chat", "meeting", "minutes", "calendar", "sheet"]),
+    ("data", ["data", "sql", "query", "database", "analytics"]),
+    ("operations", ["deploy", "deployment", "release", "pipeline", "ops"]),
+    ("observability", ["log", "logs", "monitor", "metrics", "trace", "apm"]),
+    ("automation", ["automation", "script", "tool", "cli", "browser", "screenshot", "control"]),
     ("agent-workflow", ["skill", "agent", "subagent", "plan", "workflow", "mcp"]),
-    ("media", ["image", "video", "remotion", "canvas", "visualization", "chart"]),
+    ("media", ["image", "video", "media", "visualization", "chart", "asset"]),
 ]
 
 
 ZH_EXPANSIONS = {
-    "api key": ["api", "key", "openai", "credential", "secret", "token"],
-    "API key": ["api", "key", "openai", "credential", "secret", "token"],
+    "api key": ["api", "key", "credential", "secret", "token"],
+    "API key": ["api", "key", "credential", "secret", "token"],
     "密钥": ["key", "credential", "secret", "token", "auth"],
     "凭证": ["credential", "secret", "token", "auth", "api"],
-    "前端": ["frontend", "web", "react", "nextjs", "ui", "html", "css"],
-    "应用": ["app", "application", "frontend", "web"],
-    "界面": ["ui", "ux", "frontend", "interface", "design"],
-    "设计": ["design", "ui", "ux", "visual", "style", "figma"],
+    "应用": ["app", "application", "service", "web"],
+    "界面": ["ui", "ux", "interface", "design"],
+    "设计": ["design", "ui", "ux", "visual", "style"],
     "组件": ["component", "button", "modal", "form", "table"],
-    "样式": ["style", "styling", "css", "tailwind", "shadcn"],
-    "测试": ["test", "testing", "playwright", "qa", "verify"],
+    "样式": ["style", "styling", "css"],
+    "测试": ["test", "testing", "qa", "verify", "validation"],
     "验证": ["verify", "validation", "test", "qa"],
-    "浏览器": ["browser", "chrome", "playwright"],
-    "控制": ["control", "use", "browser", "chrome"],
-    "截图": ["screenshot", "browser", "playwright"],
-    "三维": ["3d", "three", "threejs", "webgl", "scene", "canvas"],
-    "3D": ["3d", "three", "threejs", "webgl", "scene", "canvas"],
-    "场景": ["scene", "three", "threejs", "webgl", "canvas"],
+    "自动化": ["automation", "script", "tool", "cli"],
+    "浏览器": ["browser"],
+    "控制": ["control", "use"],
+    "截图": ["screenshot", "capture"],
+    "三维": ["3d", "scene", "canvas"],
+    "3D": ["3d", "scene", "canvas"],
+    "场景": ["scene", "canvas"],
     "文档": ["doc", "docs", "document", "documentation", "proposal", "spec"],
     "写作": ["writing", "doc", "communication", "proposal"],
     "pdf": ["pdf", "document", "render", "extract"],
     "PDF": ["pdf", "document", "render", "extract"],
-    "飞书": ["feishu", "lark"],
-    "会议": ["meeting", "minutes", "vc", "lark"],
-    "消息": ["message", "im", "chat", "lark"],
+    "会议": ["meeting", "minutes", "calendar"],
+    "消息": ["message", "chat"],
     "表格": ["sheet", "sheets", "table", "base", "spreadsheet"],
     "幻灯片": ["slides", "presentation", "presentations"],
     "接口": ["api", "rpc", "http", "endpoint"],
     "服务": ["service", "psm", "platform"],
-    "发布": ["release", "deploy", "ci", "pipeline"],
-    "部署": ["deploy", "deployment", "vercel", "release"],
-    "监控": ["monitor", "slardar", "grafana", "apm", "log"],
-    "日志": ["log", "logs", "slardar"],
-    "数据": ["data", "hive", "clickhouse", "sql", "query"],
-    "实验": ["experiment", "ab", "libra"],
+    "发布": ["release", "deploy"],
+    "部署": ["deploy", "deployment", "release"],
+    "持续集成": ["ci", "pipeline"],
+    "监控": ["monitor", "metrics", "apm", "log"],
+    "日志": ["log", "logs"],
+    "数据": ["data", "sql", "query"],
+    "实验": ["experiment", "ab"],
     "权限": ["permission", "auth", "iam"],
-    "存储": ["storage", "tos", "cache", "rds"],
-    "数据库": ["database", "db", "rds", "sql", "mysql"],
+    "存储": ["storage", "cache", "database"],
+    "数据库": ["database", "db", "sql"],
     "模型": ["model", "ai", "ml", "aigc"],
     "安装": ["install", "installer", "setup", "skill"],
     "skill": ["skill", "skills"],
     "Skill": ["skill", "skills"],
-}
-
-
-SPECIAL_SKILL_TEXT = {
-    "openai-platform-api-key": {
-        "display_title_zh": "OpenAI 密钥配置",
-        "category": "openai",
-        "description_zh": "创建、选择并安全写入 OpenAI API Key，适合配置 OPENAI_API_KEY、sk-proj 密钥和本地环境文件。",
-        "intent_zh": "当用户需要创建、保存、确认或配置 OpenAI API Key 时使用。",
-        "keywords_zh": ["OpenAI", "API Key", "密钥", "凭证", "环境变量", "OPENAI_API_KEY"],
-    },
-    "github": {
-        "display_title_zh": "代码托管协作",
-        "category": "github",
-        "description_zh": "处理 GitHub 仓库、Issue、Pull Request、评论和代码协作任务。",
-        "intent_zh": "当用户需要查看或操作 GitHub PR、Issue、评论、仓库状态时使用。",
-        "keywords_zh": ["GitHub", "PR", "Pull Request", "Issue", "代码仓库"],
-    },
-    "gh-fix-ci": {
-        "display_title_zh": "代码仓库 CI 修复",
-        "category": "github",
-        "description_zh": "调查并修复 GitHub PR 或分支上的 CI 失败。",
-        "intent_zh": "当用户需要修复 GitHub CI、检查失败流水线或重新验证 PR 时使用。",
-        "keywords_zh": ["GitHub", "CI", "PR", "失败", "流水线"],
-    },
-    "gh-address-comments": {
-        "display_title_zh": "评审评论处理",
-        "category": "github",
-        "description_zh": "处理 GitHub PR 评论和 review comment，并推动代码修改闭环。",
-        "intent_zh": "当用户需要回复或落实 GitHub PR 评论时使用。",
-        "keywords_zh": ["GitHub", "PR", "评论", "Review"],
-    },
-    "frontend-app-builder": {
-        "display_title_zh": "前端应用构建",
-        "category": "frontend",
-        "description_zh": "构建可运行的前端应用，覆盖页面、组件、交互、样式和验证。",
-        "intent_zh": "当用户要做前端应用、网页工具、React/Next.js 页面或 UI 工作流时使用。",
-        "keywords_zh": ["前端", "应用", "React", "Next.js", "网页", "UI"],
-    },
-    "control-in-app-browser": {
-        "display_title_zh": "内置浏览器控制",
-        "category": "browser",
-        "description_zh": "控制 Codex 内置浏览器完成网页访问、调试、截图和交互验证。",
-        "intent_zh": "当用户需要使用内置浏览器打开页面、测试网页或检查交互时使用。",
-        "keywords_zh": ["浏览器", "控制", "截图", "网页测试", "Playwright"],
-    },
-    "control-chrome": {
-        "display_title_zh": "Chrome 浏览器控制",
-        "category": "browser",
-        "description_zh": "控制用户 Chrome 浏览器完成网页操作、调试和资料访问。",
-        "intent_zh": "当用户明确需要使用 Chrome 或当前 Chrome 资料进行网页操作时使用。",
-        "keywords_zh": ["Chrome", "浏览器", "控制", "网页"],
-    },
-    "imagegen": {
-        "display_title_zh": "图片生成与编辑",
-        "category": "media",
-        "description_zh": "生成或编辑位图图片，用于照片、插画、纹理、图标素材和视觉 mockup。",
-        "intent_zh": "当用户需要创建或修改图片资产，而不是改代码或 SVG 时使用。",
-        "keywords_zh": ["图片", "生成", "编辑", "视觉资产", "位图"],
-    },
-    "openai-docs": {
-        "display_title_zh": "OpenAI 官方文档",
-        "category": "openai",
-        "description_zh": "查询 OpenAI 与 Codex 官方文档，回答 API、模型、Codex 配置和产品能力问题。",
-        "intent_zh": "当用户询问 OpenAI 产品、Codex 行为、API 文档或最新模型信息时使用。",
-        "keywords_zh": ["OpenAI", "Codex", "官方文档", "API", "模型"],
-    },
-    "skill-localizer": {
-        "display_title_zh": "Skill 中文目录",
-        "category": "agent-workflow",
-        "description_zh": "生成中文 Skill 目录、展示 overlay 和中文路由索引，帮助用户看懂并选择本地 Skill。",
-        "intent_zh": "当用户用中文查找、比较、审计、展示或路由本地 Skill 时使用。",
-        "keywords_zh": ["Skill", "中文", "搜索", "目录", "本地化", "展示"],
-    },
-    "pdf": {
-        "display_title_zh": "PDF 文档处理",
-        "category": "documents",
-        "description_zh": "处理 PDF 的读取、解析、转换和内容提取任务。",
-        "intent_zh": "当用户需要读取、分析、转换或生成 PDF 相关内容时使用。",
-        "keywords_zh": ["PDF", "文档", "解析", "转换", "提取"],
-    },
-    "Presentations": {
-        "display_title_zh": "演示文稿处理",
-        "category": "documents",
-        "description_zh": "处理演示文稿、幻灯片和汇报材料相关任务。",
-        "intent_zh": "当用户需要创建、读取或修改演示文稿时使用。",
-        "keywords_zh": ["演示文稿", "幻灯片", "Slides", "PPT"],
-    },
-    "lark-im": {
-        "display_title_zh": "飞书消息与群聊",
-        "category": "collaboration",
-        "description_zh": "收发飞书消息、搜索聊天记录、管理群聊成员，并处理聊天中的图片和文件。",
-        "intent_zh": "当用户需要发消息、查看聊天记录、下载聊天文件或管理飞书群聊时使用。",
-        "keywords_zh": ["飞书", "Lark", "消息", "群聊", "聊天记录"],
-    },
 }
 
 
@@ -223,7 +119,6 @@ TITLE_TERM_ZH = {
     "build": "构建",
     "builder": "构建",
     "chat": "聊天",
-    "chrome": "浏览器",
     "ci": "CI",
     "code": "代码",
     "comments": "评论",
@@ -237,21 +132,16 @@ TITLE_TERM_ZH = {
     "document": "文档",
     "email": "邮件",
     "env": "环境",
-    "figma": "设计稿",
     "file": "文件",
     "fix": "修复",
-    "frontend": "前端",
-    "github": "代码托管",
     "image": "图片",
     "key": "密钥",
-    "lark": "飞书",
     "localizer": "中文化",
     "mail": "邮件",
     "message": "消息",
     "mock": "模拟",
-    "openai": "OpenAI",
-    "pdf": "PDF",
-    "pr": "PR",
+    "pdf": "文档",
+    "pr": "评审",
     "presentation": "演示文稿",
     "presentations": "演示文稿",
     "review": "评审",
@@ -625,12 +515,8 @@ def is_active_plugin_root(skills_root: Path, enabled: set[tuple[str, str]]) -> b
     marketplace, plugin_id, _ = parse_plugin_root(skills_root)
     if not marketplace or not plugin_id:
         return False
-    if marketplace == "openai-curated-remote" and plugin_id in KNOWN_ACTIVE_REMOTE_PLUGINS:
-        return True
     for plugin, market in enabled:
         if market == marketplace and plugin_id in plugin_aliases(plugin):
-            return True
-        if market == "openai-curated" and marketplace == "openai-curated-remote" and plugin_id in plugin_aliases(plugin):
             return True
     return False
 
@@ -692,6 +578,9 @@ def default_root_specs(include_inactive_plugins: bool = True) -> list[RootSpec]:
 
     for spec in env_root_specs():
         add(spec)
+
+    if os.environ.get("SKILL_LOCALIZER_DISABLE_DEFAULT_ROOTS") == "1":
+        return specs
 
     for spec in [
         RootSpec(codex_home() / "skills", "user", True),
@@ -871,6 +760,28 @@ def build_scan(
     }
 
 
+def generator_files_snapshot() -> list[dict[str, Any]]:
+    root = Path(__file__).resolve().parents[1]
+    candidates = [
+        root / "SKILL.md",
+        root / "references" / "index-schema.md",
+    ]
+    candidates.extend(sorted((root / "scripts").glob("*.py")))
+    files: list[dict[str, Any]] = []
+    for path in candidates:
+        if not path.is_file():
+            continue
+        stat = path.stat()
+        files.append(
+            {
+                "path": str(path.relative_to(root)),
+                "size": stat.st_size,
+                "mtime_ns": stat.st_mtime_ns,
+            }
+        )
+    return sorted(files, key=lambda item: item["path"])
+
+
 def build_manifest_snapshot(
     include_inactive_plugins: bool = True,
     roots: list[str | Path] | None = None,
@@ -902,6 +813,7 @@ def build_manifest_snapshot(
             for spec in specs
         ],
         "files": files,
+        "generator_files": generator_files_snapshot(),
         "warnings": warnings,
         "counts": {"files": len(files), "skill_files": len(found)},
     }
@@ -910,7 +822,11 @@ def build_manifest_snapshot(
 def manifest_is_current(old: dict[str, Any] | None, new_snapshot: dict[str, Any]) -> bool:
     if not old or old.get("schema_version") != SCHEMA_VERSION:
         return False
-    return old.get("roots") == new_snapshot.get("roots") and old.get("files") == new_snapshot.get("files")
+    return (
+        old.get("roots") == new_snapshot.get("roots")
+        and old.get("files") == new_snapshot.get("files")
+        and old.get("generator_files") == new_snapshot.get("generator_files")
+    )
 
 
 def text_for_category(category: str) -> str:
@@ -938,12 +854,6 @@ def first_sentence(text: str, limit: int = 140) -> str:
     if len(text) <= limit:
         return text
     return text[: max(1, limit - 1)].rstrip(" ，,;；") + "。"
-
-
-def special_for(record: dict[str, Any]) -> dict[str, Any]:
-    qname = record.get("qualified_name", "")
-    name = record.get("name", "")
-    return SPECIAL_SKILL_TEXT.get(qname) or SPECIAL_SKILL_TEXT.get(name) or {}
 
 
 def split_name_terms(name: str, qname: str = "") -> list[str]:
@@ -982,6 +892,8 @@ def generated_title_zh(skill: dict[str, Any], category: str, keywords: list[str]
         title = join_title_terms(mapped_terms)
         if has_cjk(title):
             return title
+        if any(term.isupper() for term in mapped_terms):
+            return f"{title}工具"
 
     for keyword in keywords:
         if has_cjk(keyword) and len(keyword) <= 12:
@@ -991,7 +903,11 @@ def generated_title_zh(skill: dict[str, Any], category: str, keywords: list[str]
 
 def generated_summary_zh(category: str, keywords: list[str]) -> str:
     label = text_for_category(category)
-    useful = [k for k in keywords if k != label and (has_cjk(k) or k in {"API Key", "OpenAI", "GitHub", "PDF", "PR", "CI"})]
+    useful = [
+        k
+        for k in keywords
+        if k != label and (has_cjk(k) or (k.isupper() and 2 <= len(k) <= 6))
+    ]
     context = "、".join(dict.fromkeys(useful[:4]))
     if context:
         return f"处理{label}相关任务，适合{context}等场景。"
@@ -1001,9 +917,6 @@ def generated_summary_zh(category: str, keywords: list[str]) -> str:
 def infer_category(skill: dict[str, Any]) -> str:
     name = skill.get("name", "")
     qname = skill.get("qualified_name", "")
-    special = special_for(skill)
-    if special.get("category"):
-        return special["category"]
     text = " ".join(
         [
             qname,
@@ -1019,18 +932,10 @@ def infer_category(skill: dict[str, Any]) -> str:
     ).lower()
     token_set = set(tokenize(text))
     name_lower = name.lower()
-    qname_lower = qname.lower()
-    plugin_lower = skill.get("plugin_id", "").lower()
-    if name_lower.startswith(("lark-", "feishu-", "feishu-cli-")) or qname_lower.startswith(("lark-", "feishu-")):
-        return "collaboration"
-    if plugin_lower in {"lark", "feishu"}:
-        return "collaboration"
+    if "skill" in token_set or "agent" in token_set or "workflow" in token_set:
+        return "agent-workflow"
     if name_lower in {"pdf", "documents", "spreadsheets", "presentations"} or "pdf" in token_set:
         return "documents"
-    if plugin_lower == "github" or name_lower == "github" or name_lower.startswith("gh-"):
-        return "github"
-    if "api" in token_set and "key" in token_set and "openai" in token_set:
-        return "openai"
     scores = {category: sum(1 for term in terms if term in token_set) for category, terms in CATEGORY_RULES}
     best = max(scores, key=scores.get)
     return best if scores[best] > 0 else "general"
@@ -1041,7 +946,6 @@ def chinese_fields(skill: dict[str, Any], category: str) -> dict[str, Any]:
     qname = skill.get("qualified_name", "")
     description = skill.get("frontmatter", {}).get("description", "")
     existing_zh = has_cjk(description)
-    special = special_for(skill)
     aliases: list[str] = []
     keywords: list[str] = []
     category_label = text_for_category(category)
@@ -1051,42 +955,17 @@ def chinese_fields(skill: dict[str, Any], category: str) -> dict[str, Any]:
     metadata = skill.get("agent_metadata", {})
     if metadata.get("display_name"):
         aliases.append(metadata["display_name"])
-    if special:
-        keywords.extend(special.get("keywords_zh", []))
     text = " ".join([name, skill.get("qualified_name", ""), description, skill.get("plugin_id", "")]).lower()
     token_set = set(tokenize(text))
     for zh, terms in ZH_EXPANSIONS.items():
         if any(term.lower() in token_set for term in terms):
             keywords.append(zh)
-    if "lark" in token_set or "feishu" in token_set:
-        aliases.extend(["飞书", "Lark"])
-        keywords.extend(["飞书", "Lark"])
-    if "github" in token_set:
-        aliases.append("GitHub")
-        keywords.extend(["GitHub", "PR", "Issue"])
-    if "openai" in token_set:
-        aliases.append("OpenAI")
-        keywords.append("OpenAI")
-    if "pdf" in token_set:
-        aliases.append("PDF")
-        keywords.append("PDF")
-    if "three" in token_set or "threejs" in token_set or "webgl" in token_set or "3d" in token_set:
-        keywords.extend(["三维", "3D", "WebGL", "Three.js"])
-
     keywords = sorted(dict.fromkeys(k for k in keywords if k))
 
-    if special.get("display_title_zh"):
-        display_title_zh = special["display_title_zh"]
-        display_quality_level = "override"
-    else:
-        display_title_zh = generated_title_zh(skill, category, keywords)
-        display_quality_level = "source_zh" if existing_zh else "generated"
+    display_title_zh = generated_title_zh(skill, category, keywords)
+    display_quality_level = "source_zh" if existing_zh else "generated"
 
-    if special.get("description_zh"):
-        description_zh = special["description_zh"]
-        display_summary_zh = special["description_zh"]
-        display_quality_level = "override"
-    elif existing_zh:
+    if existing_zh:
         description_zh = first_sentence(description, limit=180)
         display_summary_zh = first_sentence(description, limit=110)
         if not has_cjk(display_summary_zh):
@@ -1097,7 +976,7 @@ def chinese_fields(skill: dict[str, Any], category: str) -> dict[str, Any]:
         description_zh = generated_summary_zh(category, keywords)
         display_summary_zh = description_zh
 
-    intent_zh = special.get("intent_zh") or f"当用户需要{category_label or '本地 Skill 能力'}时，优先考虑 `{qname or name}`。"
+    intent_zh = f"当用户需要{category_label or '本地 Skill 能力'}时，优先考虑 `{qname or name}`。"
     aliases.append(display_title_zh)
     aliases = sorted(dict.fromkeys(a for a in aliases if a))
     warnings = []
@@ -1245,45 +1124,6 @@ def build_index(scan: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def regression_boost(query: str, doc: dict[str, Any]) -> tuple[float, list[str]]:
-    lower = query.lower()
-    name_blob = " ".join([doc.get("name", ""), doc.get("qualified_name", ""), doc.get("plugin_id", "")]).lower()
-    boosts: list[tuple[float, str]] = []
-    if ("api key" in lower or "密钥" in query or "凭证" in query) and "openai-platform-api-key" in name_blob:
-        boosts.append((45.0, "回归规则: OpenAI API Key"))
-    github_pr_query = "github" in lower or "pr" in lower or "pull request" in lower or "拉取请求" in query
-    if github_pr_query and ("github" in name_blob or name_blob.startswith("gh-")):
-        boosts.append((30.0, "回归规则: GitHub/PR"))
-        if any(term in query for term in ("评论", "回复")) or "comment" in lower:
-            if "gh-address-comments" in name_blob:
-                boosts.append((35.0, "回归规则: GitHub 评论"))
-            elif "gh-fix-ci" in name_blob:
-                boosts.append((-12.0, "降权: 评论场景非 CI 修复"))
-        elif any(term in query for term in ("失败", "修复")) or "ci" in lower or "fail" in lower:
-            if "gh-fix-ci" in name_blob:
-                boosts.append((35.0, "回归规则: GitHub CI"))
-            elif "gh-address-comments" in name_blob:
-                boosts.append((-12.0, "降权: CI 场景非评论处理"))
-        elif name_blob.endswith(":github") or name_blob == "github":
-            boosts.append((40.0, "回归规则: 通用 GitHub PR"))
-        elif "gh-fix-ci" in name_blob or "gh-address-comments" in name_blob:
-            boosts.append((-15.0, "降权: 通用 PR 优先 GitHub 路由"))
-    if ("前端" in query or "frontend" in lower) and ("frontend-app-builder" in name_blob or "build-web-apps" in name_blob):
-        boosts.append((30.0, "回归规则: 前端应用"))
-    if any(term in lower for term in ("dashboard", "landing page", "web app")) or any(term in query for term in ("看板", "仪表盘", "应用", "页面")):
-        if "frontend-app-builder" in name_blob:
-            boosts.append((45.0, "回归规则: 前端应用构建"))
-    if ("浏览器" in query or "chrome" in lower or "browser" in lower) and ("browser" in name_blob or "chrome" in name_blob):
-        boosts.append((28.0, "回归规则: 浏览器控制"))
-    if ("三维" in query or "3d" in lower or "three" in lower or "webgl" in lower) and any(
-        term in name_blob for term in ("three", "threejs", "visualization", "webgl", "canvas")
-    ):
-        boosts.append((25.0, "回归规则: 三维/可视化"))
-    if ("三维" in query or "3d" in lower) and "api-mock" in name_blob:
-        boosts.append((-25.0, "降权: API Mock 非三维场景"))
-    return sum(score for score, _ in boosts), [reason for _, reason in boosts]
-
-
 def score_document(query: str, query_terms: list[str], doc: dict[str, Any], idf: dict[str, float]) -> tuple[float, list[str], list[str]]:
     counts = doc.get("token_counts", {})
     score = 0.0
@@ -1336,9 +1176,6 @@ def score_document(query: str, query_terms: list[str], doc: dict[str, Any], idf:
         if query_lower and query_lower in haystack:
             score += 12.0 if label != "原描述" else 4.0
             reasons.append(f"{label}包含完整查询")
-    boost, boost_reasons = regression_boost(query, doc)
-    score += boost
-    reasons.extend(boost_reasons)
     if doc.get("active"):
         score += 2.0
     else:
@@ -1678,10 +1515,7 @@ def index_status() -> dict[str, Any]:
 
 
 def doctor_index(index: dict[str, Any]) -> dict[str, Any]:
-    required = ["openai-docs", "imagegen", "openai-platform-api-key", "github", "frontend-app-builder"]
-    names = {doc.get("name") for doc in index.get("documents", [])}
-    qnames = {doc.get("qualified_name") for doc in index.get("documents", [])}
-    missing = [name for name in required if name not in names and not any((q or "").endswith(f":{name}") for q in qnames)]
+    missing: list[str] = []
     missing_zh = [
         doc.get("qualified_name") or doc.get("name")
         for doc in index.get("documents", [])
