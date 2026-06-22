@@ -7,14 +7,16 @@ The Skill Localizer index is a derived cache. It is safe to delete and rebuild. 
 Persistent outputs:
 
 ```text
-${CODEX_HOME:-$HOME/.codex}/skill-localizer/zh-CN/skills.v2.json
-${CODEX_HOME:-$HOME/.codex}/skill-localizer/zh-CN/catalog.md
-${CODEX_HOME:-$HOME/.codex}/skill-localizer/zh-CN/display-overlay.v1.json
-${CODEX_HOME:-$HOME/.codex}/skill-localizer/manifest.json
-${CODEX_HOME:-$HOME/.codex}/skill-localizer/logs/refresh.log
+${SKILL_LOCALIZER_HOME}/zh-CN/skills.v2.json
+${SKILL_LOCALIZER_HOME}/zh-CN/catalog.md
+${SKILL_LOCALIZER_HOME}/zh-CN/display-overlay.v1.json
+${SKILL_LOCALIZER_HOME}/manifest.json
+${SKILL_LOCALIZER_HOME}/logs/refresh.log
 ```
 
-Persistent writes outside `${CODEX_HOME:-$HOME/.codex}/skill-localizer/` are blocked by default.
+`SKILL_LOCALIZER_HOME` is the configured cache directory. When unset, the backward-compatible default is `${CODEX_HOME:-$HOME/.codex}/skill-localizer/`.
+
+Persistent writes outside the configured Skill Localizer cache directory are blocked by default.
 
 ## Top-Level Shape
 
@@ -146,10 +148,16 @@ Picker integration should:
 
 ## Roots
 
-Default refresh scans:
+Root selection is generic:
 
-- `${CODEX_HOME:-$HOME/.codex}/skills`, including `.system`
+- `SKILL_LOCALIZER_ROOTS`, when set, adds Skill roots to default discovery. Use the OS path separator (`:` on POSIX).
+- `refresh --root PATH` / `refresh --skills-dir PATH` scans the explicit roots passed for that refresh.
+- `scan --root PATH` / `scan --skills-dir PATH` scans the explicit roots passed for that scan without writing source Skill folders.
+
+Default discovery also scans local Agent Skill roots and Codex-compatible locations when present:
+
 - `$HOME/.agents/skills`
+- `${CODEX_HOME:-$HOME/.codex}/skills`, including `.system`
 - `/etc/codex/skills` when present
 - plugin cache roots under `${CODEX_HOME:-$HOME/.codex}/plugins/cache`
 
@@ -160,12 +168,14 @@ Plugin roots from enabled plugins are active. Other plugin cache roots may be in
 - `refresh --if-stale` compares `path + size + mtime_ns` from `SKILL.md` and `agents/openai.yaml`.
 - Rebuilds use a lock directory to avoid concurrent writers.
 - JSON, catalog, and display overlay files are written through temporary files and atomic replacement.
+- Scanned Skill folders are read-only inputs.
+- Scanning, indexing, search, catalog generation, and display overlay generation must not use network calls.
 - `SKILL_LOCALIZER_DISABLE=1` exits successfully without writing.
-- Hook commands are fail-open and never block Codex work.
+- Hook commands are fail-open and never block runtime work.
 
-## Hook Safety
+## Optional Codex Hook Safety
 
-The optional hook must:
+The Codex hook is an optional adapter, not the universal integration path. It must:
 
 - never modify source Skills
 - never require network access

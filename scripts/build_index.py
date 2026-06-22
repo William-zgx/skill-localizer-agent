@@ -25,7 +25,7 @@ def main() -> int:
     parser.add_argument("--scan", help="Existing scan JSON path, or '-' for stdin. If omitted, scan v2 roots directly.")
     parser.add_argument("--root", "--skills-dir", action="append", help="Skill root to scan when --scan is omitted.")
     parser.add_argument("--index", "--output", default=str(default_index_path()), help="Output index path, or '-' for stdout.")
-    parser.add_argument("--catalog", help="Optional catalog markdown path. Persistent writes must be under ~/.codex/skill-localizer.")
+    parser.add_argument("--catalog", help="Optional catalog markdown path. Persistent writes must be under the configured Skill Localizer cache directory.")
     parser.add_argument("--dedupe", choices=["none", "name", "path"], default="none", help="Kept for compatibility; v2 always indexes every Skill instance.")
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--strict", action="store_true")

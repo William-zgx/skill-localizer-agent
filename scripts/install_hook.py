@@ -10,6 +10,7 @@ import shlex
 import sys
 import tempfile
 from pathlib import Path
+from typing import Optional
 
 sys.dont_write_bytecode = True
 
@@ -19,8 +20,11 @@ from skill_localizer_lib import codex_home
 HOOK_MARKER = "skill-localizer-refresh"
 
 
-def hook_command() -> str:
-    script = codex_home() / "skills" / "skill-localizer" / "scripts" / "skill_index.py"
+def hook_command(skill_dir: Optional[Path] = None) -> str:
+    if skill_dir is None:
+        script = codex_home() / "skills" / "skill-localizer" / "scripts" / "skill_index.py"
+    else:
+        script = Path(skill_dir).expanduser() / "scripts" / "skill_index.py"
     quoted = shlex.quote(str(script))
     return (
         "SKILL_LOCALIZER_DISABLE=${SKILL_LOCALIZER_DISABLE:-0}; "
@@ -29,13 +33,13 @@ def hook_command() -> str:
     )
 
 
-def session_hook_entry() -> dict:
+def session_hook_entry(skill_dir: Optional[Path] = None) -> dict:
     return {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
             {
                 "type": "command",
-                "command": hook_command(),
+                "command": hook_command(skill_dir=skill_dir),
                 "timeout": 5,
                 "statusMessage": "Refreshing Skill Chinese index",
                 "metadata": {"id": HOOK_MARKER, "event": "SessionStart"},
@@ -44,12 +48,12 @@ def session_hook_entry() -> dict:
     }
 
 
-def prompt_hook_entry() -> dict:
+def prompt_hook_entry(skill_dir: Optional[Path] = None) -> dict:
     return {
         "hooks": [
             {
                 "type": "command",
-                "command": hook_command(),
+                "command": hook_command(skill_dir=skill_dir),
                 "timeout": 5,
                 "metadata": {"id": HOOK_MARKER, "event": "UserPromptSubmit"},
             }
@@ -90,12 +94,12 @@ def remove_existing(data: dict) -> None:
         hooks[event] = [entry for entry in existing if not is_localizer_entry(entry)]
 
 
-def install(path: Path, dry_run: bool) -> None:
+def install(path: Path, dry_run: bool, skill_dir: Optional[Path] = None) -> None:
     data = load_hooks(path)
     hooks = data.setdefault("hooks", {})
     remove_existing(data)
-    hooks.setdefault("SessionStart", []).append(session_hook_entry())
-    hooks.setdefault("UserPromptSubmit", []).append(prompt_hook_entry())
+    hooks.setdefault("SessionStart", []).append(session_hook_entry(skill_dir=skill_dir))
+    hooks.setdefault("UserPromptSubmit", []).append(prompt_hook_entry(skill_dir=skill_dir))
     if dry_run:
         print(json.dumps(data, ensure_ascii=False, indent=2))
     else:
@@ -119,12 +123,17 @@ def main() -> int:
     action.add_argument("--install", action="store_true")
     action.add_argument("--uninstall", action="store_true")
     parser.add_argument("--hooks-json", default=str(codex_home() / "hooks.json"))
+    parser.add_argument(
+        "--skill-dir",
+        type=Path,
+        help="Skill Localizer install directory to target in installed hook commands.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     path = Path(args.hooks_json).expanduser()
     if args.install:
-        install(path, args.dry_run)
+        install(path, args.dry_run, skill_dir=args.skill_dir)
     else:
         uninstall(path, args.dry_run)
     return 0

@@ -27,15 +27,15 @@ def print_summary(scan: dict) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Scan local Codex skills without modifying them.")
-    parser.add_argument("--root", "--skills-dir", action="append", help="Skill root to scan. Defaults to all v2 local/user/system/plugin roots.")
+    parser = argparse.ArgumentParser(description="Scan local Agent Skills without modifying them.")
+    parser.add_argument("--root", "--skills-dir", action="append", help="Skill root to scan. Defaults to configured/default local Agent Skill roots.")
     parser.add_argument("--include-system", action="store_true", default=True, help="Include .system skill folders. Enabled by default in v2.")
     parser.add_argument("--include-archived", action="store_true", help="Include .archived skill folders.")
     parser.add_argument("--follow-symlinks", action="store_true", help="Read symlinked SKILL.md files.")
     parser.add_argument("--active-only", action="store_true", help="Exclude inactive plugin cache roots.")
     parser.add_argument("--max-skill-bytes", type=int, default=MAX_DEFAULT_SKILL_BYTES)
     parser.add_argument("--format", choices=["json", "jsonl", "summary"], default="json")
-    parser.add_argument("--output", default="-", help="Output path, or '-' for stdout. Persistent writes must be under ~/.codex/skill-localizer.")
+    parser.add_argument("--output", default="-", help="Output path, or '-' for stdout. Persistent writes must be under the configured Skill Localizer cache directory.")
     parser.add_argument("--strict", action="store_true", help="Return non-zero when any parse errors occur.")
     parser.add_argument("--compact", action="store_true")
     args = parser.parse_args()

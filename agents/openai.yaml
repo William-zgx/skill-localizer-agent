@@ -1,4 +1,4 @@
 interface:
   display_name: "Skill 中文展示与路由"
-  short_description: "中文展示 overlay、目录、检索和自动刷新本地 Codex Skills"
-  default_prompt: "使用 $skill-localizer 刷新中文 Skill 索引和展示 overlay，用中文展示、检索本地 Codex Skills，并在不修改原始 Skill 文件的前提下路由到最匹配的 Skill。"
+  short_description: "本地 Agent Skills 的中文 overlay、目录、检索和可选刷新"
+  default_prompt: "使用 $skill-localizer 刷新中文 Skill 索引和展示 overlay，用中文展示、检索本地 Agent Skills，并在不修改原始 Skill 文件的前提下路由到最匹配的 Skill。Codex hook 仅作为可选适配器使用。"

@@ -303,6 +303,9 @@ def codex_home() -> Path:
 
 
 def cache_home() -> Path:
+    configured = os.environ.get("SKILL_LOCALIZER_HOME")
+    if configured:
+        return Path(configured).expanduser()
     return codex_home() / "skill-localizer"
 
 
@@ -650,15 +653,57 @@ def discover_plugin_skill_roots(include_inactive: bool = True) -> list[RootSpec]
     return specs
 
 
+def _root_identity(root: Path) -> str:
+    return os.path.normcase(str(root.expanduser().resolve(strict=False)))
+
+
+def env_root_specs() -> list[RootSpec]:
+    roots = os.environ.get("SKILL_LOCALIZER_ROOTS", "")
+    specs: list[RootSpec] = []
+    for item in roots.split(os.pathsep):
+        value = item.strip()
+        if not value:
+            continue
+        specs.append(RootSpec(Path(value).expanduser(), "user", True))
+    return specs
+
+
+def explicit_root_specs(roots: list[str | Path]) -> list[RootSpec]:
+    specs: list[RootSpec] = []
+    for root in roots:
+        path = Path(root).expanduser()
+        source_type = root_source(path)
+        if source_type in {"codex", "unknown"}:
+            source_type = "user"
+        specs.append(RootSpec(path, source_type, True))
+    return specs
+
+
 def default_root_specs(include_inactive_plugins: bool = True) -> list[RootSpec]:
-    specs = [
+    specs: list[RootSpec] = []
+    seen: set[str] = set()
+
+    def add(spec: RootSpec) -> None:
+        key = _root_identity(spec.root)
+        if key in seen:
+            return
+        seen.add(key)
+        specs.append(spec)
+
+    for spec in env_root_specs():
+        add(spec)
+
+    for spec in [
         RootSpec(codex_home() / "skills", "user", True),
         RootSpec(Path.home() / ".agents" / "skills", "agents", True),
-    ]
+    ]:
+        add(spec)
+
     admin = Path("/etc/codex/skills")
     if admin.exists():
-        specs.append(RootSpec(admin, "admin", True))
-    specs.extend(discover_plugin_skill_roots(include_inactive=include_inactive_plugins))
+        add(RootSpec(admin, "admin", True))
+    for spec in discover_plugin_skill_roots(include_inactive=include_inactive_plugins):
+        add(spec)
     return specs
 
 
@@ -782,7 +827,7 @@ def build_scan(
     max_skill_bytes: int = MAX_DEFAULT_SKILL_BYTES,
 ) -> dict[str, Any]:
     if roots:
-        specs = [RootSpec(Path(root).expanduser(), root_source(Path(root).expanduser()), True) for root in roots]
+        specs = explicit_root_specs(roots)
     else:
         specs = default_root_specs(include_inactive_plugins=include_inactive_plugins)
     found, warnings = find_skill_files(specs, include_system, include_archived, follow_symlinks)
@@ -826,8 +871,14 @@ def build_scan(
     }
 
 
-def build_manifest_snapshot(include_inactive_plugins: bool = True) -> dict[str, Any]:
-    specs = default_root_specs(include_inactive_plugins=include_inactive_plugins)
+def build_manifest_snapshot(
+    include_inactive_plugins: bool = True,
+    roots: list[str | Path] | None = None,
+) -> dict[str, Any]:
+    if roots:
+        specs = explicit_root_specs(roots)
+    else:
+        specs = default_root_specs(include_inactive_plugins=include_inactive_plugins)
     found, warnings = find_skill_files(specs, include_system=True, include_archived=False, follow_symlinks=False)
     files: list[dict[str, Any]] = []
     for _spec, skill_md in found:
@@ -840,6 +891,16 @@ def build_manifest_snapshot(include_inactive_plugins: bool = True) -> dict[str, 
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": now_iso(),
+        "roots": [
+            {
+                "path": str(spec.root),
+                "source_type": spec.source_type,
+                "active": spec.active,
+                "plugin_id": spec.plugin_id,
+                "marketplace": spec.marketplace,
+            }
+            for spec in specs
+        ],
         "files": files,
         "warnings": warnings,
         "counts": {"files": len(files), "skill_files": len(found)},
@@ -849,7 +910,7 @@ def build_manifest_snapshot(include_inactive_plugins: bool = True) -> dict[str, 
 def manifest_is_current(old: dict[str, Any] | None, new_snapshot: dict[str, Any]) -> bool:
     if not old or old.get("schema_version") != SCHEMA_VERSION:
         return False
-    return old.get("files") == new_snapshot.get("files")
+    return old.get("roots") == new_snapshot.get("roots") and old.get("files") == new_snapshot.get("files")
 
 
 def text_for_category(category: str) -> str:
@@ -1497,8 +1558,9 @@ def build_and_write_index(
     include_inactive_plugins: bool = True,
     compact: bool = False,
     write_legacy: bool = True,
+    roots: list[str | Path] | None = None,
 ) -> dict[str, Any]:
-    scan = build_scan(include_inactive_plugins=include_inactive_plugins)
+    scan = build_scan(roots=roots, include_inactive_plugins=include_inactive_plugins)
     index = build_index(scan)
     catalog = render_catalog_markdown(index, include_inactive=True)
     display_overlay = build_display_overlay(index)
@@ -1515,11 +1577,12 @@ def refresh_if_needed(
     quiet: bool = False,
     source: str = "manual",
     include_inactive_plugins: bool = True,
+    roots: list[str | Path] | None = None,
 ) -> dict[str, Any]:
     if os.environ.get("SKILL_LOCALIZER_DISABLE") == "1":
         return {"ok": True, "status": "disabled", "message": "SKILL_LOCALIZER_DISABLE=1"}
     cache_home().mkdir(parents=True, exist_ok=True)
-    snapshot = build_manifest_snapshot(include_inactive_plugins=include_inactive_plugins)
+    snapshot = build_manifest_snapshot(include_inactive_plugins=include_inactive_plugins, roots=roots)
     old_manifest = None
     if manifest_path().is_file():
         try:
@@ -1545,7 +1608,7 @@ def refresh_if_needed(
                 print(json.dumps(result, ensure_ascii=False, indent=2))
             return result
         try:
-            index = build_and_write_index(include_inactive_plugins=include_inactive_plugins)
+            index = build_and_write_index(include_inactive_plugins=include_inactive_plugins, roots=roots)
             manifest = dict(snapshot)
             manifest.update(
                 {
@@ -1577,8 +1640,10 @@ def refresh_if_needed(
     return result
 
 
-def load_or_refresh_index() -> dict[str, Any]:
-    if not default_index_path().is_file():
+def load_or_refresh_index(roots: list[str | Path] | None = None) -> dict[str, Any]:
+    if roots is not None:
+        refresh_if_needed(if_stale=True, quiet=True, source="load", roots=roots)
+    elif not default_index_path().is_file():
         refresh_if_needed(if_stale=False, quiet=True, source="load")
     return load_json(default_index_path())
 

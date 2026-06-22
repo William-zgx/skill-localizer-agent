@@ -20,6 +20,7 @@ Run before publishing changes:
 
 ```bash
 python3 -m py_compile scripts/*.py
+python3 -m unittest tests/test_portability.py
 python3 scripts/skill_index.py refresh --if-stale
 python3 scripts/skill_index.py doctor
 python3 scripts/skill_index.py search "创建 API key" --top-k 3

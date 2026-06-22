@@ -36,6 +36,7 @@ def cmd_refresh(args: argparse.Namespace) -> int:
         quiet=args.quiet,
         source=args.source,
         include_inactive_plugins=not args.active_only,
+        roots=args.root,
     )
     return 0 if result.get("ok") else 1
 
@@ -166,7 +167,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Skill Localizer v2: Chinese catalog, search, and refresh for local Codex Skills.")
+    parser = argparse.ArgumentParser(description="Skill Localizer v2: Chinese catalog, search, and refresh for local Agent Skills.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     refresh = sub.add_parser("refresh", help="Build or refresh the Chinese Skill index.")
@@ -174,6 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     refresh.add_argument("--quiet", action="store_true", help="Suppress stdout; intended for hooks.")
     refresh.add_argument("--active-only", action="store_true", help="Exclude inactive plugin cache roots.")
     refresh.add_argument("--source", default="manual", help="Refresh source label for logs and manifest.")
+    refresh.add_argument("--root", "--skills-dir", action="append", help="Skill root to scan. Defaults to configured/default local Agent Skill roots.")
     refresh.set_defaults(func=cmd_refresh)
 
     search = sub.add_parser("search", help="Search Skills with Chinese or English queries.")
@@ -212,7 +214,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.set_defaults(func=cmd_doctor)
 
     scan = sub.add_parser("scan", help="Scan Skill metadata without writing source Skill folders.")
-    scan.add_argument("--root", "--skills-dir", action="append", help="Skill root to scan. Defaults to all local/user/system/plugin roots.")
+    scan.add_argument("--root", "--skills-dir", action="append", help="Skill root to scan. Defaults to configured/default local Agent Skill roots.")
     scan.add_argument("--include-system", action="store_true", default=True)
     scan.add_argument("--include-archived", action="store_true")
     scan.add_argument("--follow-symlinks", action="store_true")
